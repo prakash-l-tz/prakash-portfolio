@@ -47,7 +47,6 @@
     linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>',
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
     whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.65-4.4A9 9 0 1 1 8 19.6z"/><path d="M9 8.2c-.4 3.6 3.2 7.2 6.8 6.8l.7-1.6-2-1-.9.8c-1-.4-2.4-1.8-2.8-2.8l.8-.9-1-2z" fill="currentColor" stroke-width="1"/></svg>',
-    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg>',
     location: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   };
 
@@ -75,12 +74,22 @@
      2. RENDER CONTENT FROM data.js
      --------------------------------------------------------------- */
 
+  // Real technology logos (assets/skills/*.svg); falls back to the simple icon
+  function logosHTML(s) {
+    if (s.logos && s.logos.length) {
+      return '<span class="skill-icon skill-logos" aria-hidden="true">' + s.logos.map(function (n) {
+        return '<img src="assets/skills/' + esc(n) + '.svg" alt="" loading="lazy">';
+      }).join("") + "</span>";
+    }
+    return '<span class="skill-icon" aria-hidden="true">' + (ICONS[s.icon] || ICONS.code) + "</span>";
+  }
+
   function renderSkills() {
     const grid = document.getElementById("skillsGrid");
     grid.innerHTML = SKILLS.map(function (s) {
       return '<article class="card skill-card reveal">' +
         '<div class="skill-top">' +
-          '<span class="skill-icon" aria-hidden="true">' + (ICONS[s.icon] || ICONS.code) + "</span>" +
+          logosHTML(s) +
           (s.level ? '<span class="skill-level">' + esc(s.level) + "</span>" : "") +
         "</div>" +
         "<h3>" + esc(s.name) + "</h3>" +
@@ -158,7 +167,6 @@
     if (CONTACT.linkedin) items.push({ icon: "linkedin", label: "LinkedIn", text: CONTACT.linkedin.replace(/^https?:\/\/(www\.)?/, ""), href: CONTACT.linkedin, external: true });
     if (CONTACT.phone) items.push({ icon: "phone", label: "Phone", text: CONTACT.phone, href: "tel:" + CONTACT.phone.replace(/[^\d+]/g, "") });
     if (CONTACT.whatsapp) items.push({ icon: "whatsapp", label: "WhatsApp", text: "+" + CONTACT.whatsapp.replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3"), href: whatsappLink(), external: true });
-    if (CONTACT.instagram) items.push({ icon: "instagram", label: "Instagram", text: "@" + CONTACT.instagram.replace(/\/+$/, "").split("/").pop(), href: CONTACT.instagram, external: true });
     if (CONTACT.location) items.push({ icon: "location", label: "Location", text: CONTACT.location });
 
     document.getElementById("contactList").innerHTML = items.map(function (c) {
@@ -178,7 +186,6 @@
   function renderSocial() {
     const list = [];
     if (CONTACT.whatsapp) list.push({ icon: "whatsapp", label: "WhatsApp", href: whatsappLink() });
-    if (CONTACT.instagram) list.push({ icon: "instagram", label: "Instagram", href: CONTACT.instagram });
     if (CONTACT.github) list.push({ icon: "github", label: "GitHub", href: CONTACT.github });
     if (CONTACT.linkedin) list.push({ icon: "linkedin", label: "LinkedIn", href: CONTACT.linkedin });
 
@@ -483,9 +490,9 @@
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // 3D background drawn on a <canvas>: a rotating globe of linked dots
-  // with a ring around it, plus stars you fly through while scrolling.
-  // The globe drifts across the page as you scroll and follows the mouse.
+  // Developer-style background drawn on a <canvas>: faint code snippets and
+  // symbols ({ } </> => git, API, etc.) float slowly upwards. Kept very low
+  // contrast so text stays easy to read. Moves a little with scroll and mouse.
   function setup3DBackground() {
     const canvas = document.getElementById("bg3d");
     if (!canvas || !canvas.getContext) return;
@@ -493,45 +500,36 @@
     let w = 0, h = 0, small = false;
     let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
 
-    // Globe: points spread evenly over a sphere (Fibonacci sphere)
-    const count = window.innerWidth < 700 ? 150 : 240;
-    const globe = [];
-    for (let i = 0; i < count; i++) {
-      const y = 1 - (i / (count - 1)) * 2;
-      const r = Math.sqrt(1 - y * y);
-      const angle = i * 2.399963;              // golden angle
-      globe.push([Math.cos(angle) * r, y, Math.sin(angle) * r]);
-    }
+    const SNIPPETS = [
+      "const app = express();", "git commit -m \"ship it\"", "async function getData() {",
+      "return res.json(data);", "npm run build", "SELECT * FROM users;",
+      "class Service extends Base {", "if (user.isLoggedIn) {", "docker compose up -d",
+      "await fetch('/api/v1/items');", "export default App;", "try { run(); } catch (e) {}",
+      "@override Widget build(ctx) {", "git push origin main", "POST /api/login 200 OK",
+      "const [state, setState] = useState();", "for (const item of list) {", "flutter run --release",
+      "interface User { id: number }", "import React from 'react';", "$ node server.js",
+      "def handler(event):", "int main() { return 0; }", "map(x => x * 2)"
+    ];
+    const SYMBOLS = ["{ }", "</>", "=>", "( )", "[ ]", "&&", "||", "//", "#!", "0x1F", "<div>", "API", "SQL", "git", "404", "200"];
+    const COLORS = ["34, 211, 238", "96, 165, 250", "167, 139, 250", "52, 211, 153"];   // cyan, blue, purple, green
 
-    // Link every point to its 3 nearest neighbours (worked out once)
-    const links = [];
-    const seen = {};
-    globe.forEach(function (a, i) {
-      globe
-        .map(function (b, j) {
-          const dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
-          return { j: j, d: dx * dx + dy * dy + dz * dz };
-        })
-        .sort(function (p, q) { return p.d - q.d; })
-        .slice(1, 4)
-        .forEach(function (n) {
-          const key = Math.min(i, n.j) + "-" + Math.max(i, n.j);
-          if (!seen[key]) { seen[key] = true; links.push([i, n.j]); }
+    const items = [];
+    function build() {
+      items.length = 0;
+      const n = small ? 14 : 28;
+      for (let i = 0; i < n; i++) {
+        const snippet = i % 3 !== 0;                                   // 2/3 code lines, 1/3 symbols
+        items.push({
+          text: snippet ? SNIPPETS[(Math.random() * SNIPPETS.length) | 0] : SYMBOLS[(Math.random() * SYMBOLS.length) | 0],
+          x: Math.random(),
+          y: Math.random(),
+          size: snippet ? 12 + Math.random() * 3 : 18 + Math.random() * 18,
+          speed: 6 + Math.random() * 12,                               // px per second, upwards
+          depth: .3 + Math.random() * .7,                              // parallax strength
+          alpha: snippet ? .10 + Math.random() * .08 : .08 + Math.random() * .09,
+          color: COLORS[(Math.random() * COLORS.length) | 0]
         });
-    });
-
-    // Tilted ring of dots around the globe
-    const ring = [];
-    for (let i = 0; i < 90; i++) {
-      const a = (i / 90) * Math.PI * 2;
-      ring.push([Math.cos(a) * 1.55, 0, Math.sin(a) * 1.55]);
-    }
-
-    // Stars in a deep box in front of the camera
-    const DEPTH = 1600;
-    const stars = [];
-    for (let i = 0; i < (window.innerWidth < 700 ? 90 : 170); i++) {
-      stars.push({ x: (Math.random() - .5) * 2400, y: (Math.random() - .5) * 1600, z: Math.random() * DEPTH });
+      }
     }
 
     function resize() {
@@ -541,83 +539,28 @@
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    // Rotate a point around the Y axis, then the X axis
-    function rotate(p, ay, ax) {
-      const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-      const x = p[0] * cy - p[2] * sy;
-      const z = p[0] * sy + p[2] * cy;
-      return [x, p[1] * cx - z * sx, p[1] * sx + z * cx];
+      build();
     }
 
     function draw(time) {
       const t = reduceMotion ? 0 : time / 1000;
-      const max = document.documentElement.scrollHeight - h;
-      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
       mouseX += (targetX - mouseX) * .05;
       mouseY += (targetY - mouseY) * .05;
       ctx.clearRect(0, 0, w, h);
+      ctx.textBaseline = "middle";
 
-      // Stars: move towards the camera as you scroll
-      const fov = h * .9;
-      stars.forEach(function (s) {
-        let z = (s.z - window.scrollY * .6 - t * 25) % DEPTH;
-        if (z < 0) z += DEPTH;
-        z += 40;
-        const k = fov / z;
-        const px = w / 2 + (s.x - mouseX * 60) * k;
-        const py = h / 2 + (s.y - mouseY * 40) * k;
-        if (px < 0 || px > w || py < 0 || py > h) return;
-        const near = 1 - z / (DEPTH + 40);
-        ctx.fillStyle = "rgba(200, 225, 255, " + (near * .8).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(px, py, .4 + near * 1.8, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Globe position: starts on the right, drifts left as you scroll
-      const R = Math.min(w, h) * (small ? .42 : .34);
-      const cx = small ? w * .5 : w * (.74 - progress * .48);
-      const cy = h * (small ? .42 : .5) + Math.sin(t * .6) * 10;
-      const ay = t * .12 + progress * Math.PI * 1.6 + mouseX * .35;
-      const ax = -.35 + mouseY * .25 + progress * .5;
-      const cam = 3.2;
-
-      function project(p) {
-        const k = cam / (cam + p[2]);
-        return { x: cx + p[0] * R * k, y: cy + p[1] * R * k, front: (1 - p[2]) / 2 };
-      }
-
-      const pts = globe.map(function (p) { return project(rotate(p, ay, ax)); });
-
-      ctx.lineWidth = 1;
-      links.forEach(function (l) {
-        const a = pts[l[0]], b = pts[l[1]];
-        const alpha = ((a.front + b.front) / 2) * .32 + .03;
-        ctx.strokeStyle = "rgba(34, 211, 238, " + alpha.toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      });
-
-      pts.forEach(function (p, i) {
-        const mix = (globe[i][1] + 1) / 2;       // top cyan, bottom purple
-        const r = Math.round(34 + mix * 134), g = Math.round(211 - mix * 126), b = Math.round(238 + mix * 9);
-        ctx.fillStyle = "rgba(" + r + ", " + g + ", " + b + ", " + (.25 + p.front * .75).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, .8 + p.front * 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Ring, spinning on its own tilted axis
-      ring.forEach(function (p) {
-        const q = project(rotate(rotate(p, -t * .3, .45), ay * .3, ax));
-        ctx.fillStyle = "rgba(168, 85, 247, " + (.15 + q.front * .6).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, .6 + q.front * 1.6, 0, Math.PI * 2);
-        ctx.fill();
+      items.forEach(function (it) {
+        const span = h + 120;
+        let y = (it.y * span - t * it.speed - window.scrollY * .15 * it.depth) % span;
+        if (y < 0) y += span;
+        y -= 60;
+        const x = it.x * (w + 200) - 100 - mouseX * 30 * it.depth;
+        const py = y - mouseY * 20 * it.depth;
+        // fade in/out near the top and bottom edges
+        const edge = Math.min(1, Math.min(y + 60, h + 60 - y) / 120);
+        ctx.font = it.size + "px Consolas, 'Courier New', monospace";
+        ctx.fillStyle = "rgba(" + it.color + ", " + (it.alpha * Math.max(0, edge)).toFixed(3) + ")";
+        ctx.fillText(it.text, x, py);
       });
     }
 

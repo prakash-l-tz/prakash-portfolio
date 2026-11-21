@@ -65,5 +65,5 @@
   <rect x="368" y="52" width="64" height="9" rx="4.5" fill="#050b18"/>
   <rect x="316" y="72" width="168" height="34" rx="17" fill="#0a1124" fill-opacity=".9"/>
   <circle cx="336" cy="89" r="5" fill="#ef4444"/>
-  <text x="348" y="94" fill="#e8eef9" font-size="13" font-weight="700">Rescue App</text>
+  <text x="348" y="94" fill="#e8eef9" font-size="13" font-weight="700">Resume App</text>
 </svg>

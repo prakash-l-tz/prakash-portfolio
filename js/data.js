@@ -24,7 +24,6 @@ const CONTACT = {
   linkedin: "https://www.linkedin.com/in/prakash-l-64017028a/",
   phone: "+91 75388 95821",                    // shown as a "Call" link; set to "" to hide
   whatsapp: "917538895821",                    // country code + number, digits only (opens a WhatsApp chat)
-  instagram: "https://www.instagram.com/ohh_itz.prakash/",
   location: "Tamil Nadu, India",
 
   // Put your PDF in assets/resume/ and type its file name here.
@@ -34,7 +33,8 @@ const CONTACT = {
 
 /* ---------------------------------------------------------------------
    2. SKILLS
-   icon: one of  flutter | android | code | api | git | postman | excel
+   icon:  fallback icon: flutter | android | code | api | git | postman | excel
+   logos: real technology logos (files in assets/skills/, without ".svg"); shown instead of icon
    level: optional short label you choose (e.g. "Daily use").
           No percentages, so nothing is exaggerated.
    --------------------------------------------------------------------- */
@@ -42,20 +42,23 @@ const SKILLS = [
   {
     name: "Flutter & Dart",
     icon: "flutter",
-    level: "Daily use",
+    logos: ["flutter", "dart"],
+    level: "",
     description: "Building cross-platform mobile app features and screens with Flutter and Dart.",
     tags: ["Flutter", "Dart", "Widgets", "State management"],
   },
   {
     name: "Android Development",
     icon: "android",
-    level: "Daily use",
+    logos: ["android", "androidstudio"],
+    level: "",
     description: "Native Android features, permissions and Bluetooth flows, built and debugged in Android Studio.",
     tags: ["Android SDK", "Android Studio", "Bluetooth"],
   },
   {
     name: "Java & Kotlin",
     icon: "code",
+    logos: ["java", "kotlin"],
     level: "",
     description: "Android app logic, native screens and maintaining existing Java and Kotlin code.",
     tags: ["Java", "Kotlin"],
@@ -70,13 +73,15 @@ const SKILLS = [
   {
     name: "Git & GitHub",
     icon: "git",
-    level: "Daily use",
+    logos: ["git", "github"],
+    level: "",
     description: "Version control for every change, branching, and hosting code and this website.",
     tags: ["Git", "GitHub", "GitHub Pages"],
   },
   {
     name: "Postman",
     icon: "postman",
+    logos: ["postman"],
     level: "",
     description: "Testing and exploring APIs before wiring them into the app.",
     tags: ["API testing", "Collections"],
@@ -84,6 +89,7 @@ const SKILLS = [
   {
     name: "Excel & Data Reporting",
     icon: "excel",
+    logos: ["excel"],
     level: "",
     description: "Organising data, preparing reports and tracking results in spreadsheets.",
     tags: ["Excel", "Reports", "Data"],
@@ -111,7 +117,7 @@ const PROJECTS = [
     note: "",
   },
   {
-    title: "Rescue App",
+    title: "Resume App",
     image: "assets/projects/rescue-app.svg",
     screenshots: [],
     description: "An emergency help app: one tap on SOS shares your live location with emergency contacts so help can reach you quickly.",
