@@ -12,7 +12,7 @@ my-portfolio/
   js/data.js                 ← ★ skills, projects, achievements, contact links
   js/script.js               ← behaviour (menu, gallery, lightbox) — no need to edit
   assets/
-    images/profile.jpg       ← your photo
+    images/prakash-l-software-engineer.jpg  ← your photo
     projects/                ← project screenshots
     achievements/            ← award certificates (dance, cultural, etc.)
     certificates/            ← participation / conference certificates
@@ -23,7 +23,7 @@ my-portfolio/
 
 | I want to change…              | Edit this                                                          |
 |--------------------------------|--------------------------------------------------------------------|
-| Photo                          | Replace `assets/images/profile.jpg` (same file name)               |
+| Photo                          | Replace `assets/images/prakash-l-software-engineer.jpg` (same file name)               |
 | Intro, About, education, job   | `index.html` (look for `<!-- EDIT -->` comments)                   |
 | Skills                         | `SKILLS` list in `js/data.js`                                      |
 | Projects                       | `PROJECTS` list in `js/data.js`                                    |
